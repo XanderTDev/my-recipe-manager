@@ -3,601 +3,699 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>My Recipe Manager</title>
+<title>The Recipe Box</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Karla:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  :root {
-    --bg: #ffffff; --bg2: #f5f4f0; --bg3: #eeede8;
-    --text: #1a1a18; --text2: #6b6b66; --text3: #a8a8a2;
-    --border: rgba(0,0,0,0.1); --border2: rgba(0,0,0,0.18); --border3: rgba(0,0,0,0.28);
-    --radius: 8px; --radius-lg: 12px;
-    --amber: #EF9F27; --green: #3B6D11; --green-light: #EAF3DE;
-    --red: #A32D2D; --red-light: #FCEBEB;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #1c1c1a; --bg2: #252523; --bg3: #2e2e2b;
-      --text: #f0efe8; --text2: #9a9a92; --text3: #5a5a54;
-      --border: rgba(255,255,255,0.08); --border2: rgba(255,255,255,0.14); --border3: rgba(255,255,255,0.24);
-    }
-  }
-  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg3); color: var(--text); min-height: 100vh; }
-  .app { display: flex; height: 100vh; max-width: 1200px; margin: 0 auto; background: var(--bg); box-shadow: 0 0 0 0.5px var(--border2); }
-  .sidebar { width: 220px; min-width: 220px; border-right: 0.5px solid var(--border); background: var(--bg2); display: flex; flex-direction: column; }
-  .sidebar-header { padding: 1.25rem 1rem 0.75rem; border-bottom: 0.5px solid var(--border); font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
-  .nav { padding: 0.5rem; flex: 1; }
-  .nav-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: var(--radius); cursor: pointer; font-size: 13px; color: var(--text2); transition: background 0.15s, color 0.15s; user-select: none; }
-  .nav-item:hover { background: var(--bg); color: var(--text); }
-  .nav-item.active { background: var(--bg); color: var(--text); font-weight: 600; }
-  .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
-  .nav-sec { font-size: 11px; color: var(--text3); padding: 12px 10px 4px; text-transform: uppercase; letter-spacing: 0.06em; }
-  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
-  .topbar { padding: 1rem 1.25rem; border-bottom: 0.5px solid var(--border); display: flex; align-items: center; gap: 10px; background: var(--bg); }
-  .topbar h1 { font-size: 16px; font-weight: 600; flex: 1; }
-  .content { flex: 1; overflow-y: auto; padding: 1.25rem; }
-  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: transparent; color: var(--text); font-size: 13px; cursor: pointer; font-family: inherit; transition: background 0.15s; }
-  .btn:hover { background: var(--bg2); }
-  .btn-primary { background: var(--text); color: var(--bg); border-color: var(--text); }
-  .btn-primary:hover { opacity: 0.85; }
-  .btn svg { width: 14px; height: 14px; }
-  .panel { display: none; }
-  .panel.active { display: block; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
-  .card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1rem; cursor: pointer; transition: border-color 0.15s; position: relative; }
-  .card:hover { border-color: var(--border3); }
-  .card.starred { border-color: var(--amber); }
-  .thumb { width: 100%; height: 80px; border-radius: var(--radius); background: var(--bg2); display: flex; align-items: center; justify-content: center; margin-bottom: 10px; font-size: 28px; overflow: hidden; }
-  .thumb img { width: 100%; height: 100%; object-fit: cover; }
-  .card-name { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
-  .card-meta { font-size: 12px; color: var(--text2); }
-  .star-btn { position: absolute; top: 10px; right: 10px; background: none; border: none; cursor: pointer; color: var(--text3); font-size: 16px; line-height: 1; padding: 2px; }
-  .star-btn.on { color: var(--amber); }
-  .empty { text-align: center; padding: 3rem 1rem; color: var(--text2); }
-  .empty .icon { font-size: 40px; margin-bottom: 12px; }
-  .empty p { font-size: 14px; margin-bottom: 1rem; }
-  .info-box { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: 1rem; }
-  .info-box h3 { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
-  .info-box p { font-size: 13px; color: var(--text2); line-height: 1.6; margin-bottom: 6px; }
-  .info-box p:last-child { margin-bottom: 0; }
-  textarea { width: 100%; min-height: 130px; padding: 10px 12px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--bg); color: var(--text); font-family: inherit; font-size: 13px; resize: vertical; }
-  textarea:focus { outline: none; border-color: var(--border3); }
-  .hint { font-size: 12px; color: var(--text3); margin-top: 8px; line-height: 1.5; }
-  .sec-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; margin: 1rem 0 0.4rem; }
-  .svc { display: flex; align-items: center; gap: 10px; margin: 0.5rem 0 1rem; }
-  .svc-btn { width: 28px; height: 28px; border: 0.5px solid var(--border2); border-radius: 50%; background: transparent; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; color: var(--text); }
-  .svc-btn:hover { background: var(--bg2); }
-  .ing-item { display: flex; align-items: flex-start; gap: 8px; padding: 6px 0; border-bottom: 0.5px solid var(--border); font-size: 13px; }
-  .ing-item:last-child { border-bottom: none; }
-  .dot { font-size: 8px; color: var(--text3); margin-top: 6px; flex-shrink: 0; }
-  .step { display: flex; gap: 12px; padding: 8px 0; border-bottom: 0.5px solid var(--border); font-size: 13px; line-height: 1.6; }
-  .step:last-child { border-bottom: none; }
-  .step-num { min-width: 22px; height: 22px; background: var(--bg2); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; flex-shrink: 0; margin-top: 2px; }
-  .tabs { display: flex; border-bottom: 0.5px solid var(--border); margin-bottom: 1rem; }
-  .tab { padding: 8px 14px; font-size: 13px; cursor: pointer; color: var(--text2); border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; border-top: none; border-left: none; border-right: none; font-family: inherit; }
-  .tab.active { color: var(--text); border-bottom-color: var(--text); font-weight: 600; }
-  .week-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-bottom: 1rem; }
-  .day-col { border: 0.5px solid var(--border); border-radius: var(--radius); overflow: hidden; }
-  .day-hdr { padding: 5px; background: var(--bg2); border-bottom: 0.5px solid var(--border); font-size: 11px; font-weight: 600; text-align: center; color: var(--text2); }
-  .day-slot { padding: 4px; min-height: 70px; }
-  .day-chip { background: var(--bg2); border-radius: var(--radius); padding: 3px 5px; font-size: 10px; margin-bottom: 3px; display: flex; justify-content: space-between; align-items: flex-start; gap: 2px; line-height: 1.3; }
-  .day-chip button { background: none; border: none; cursor: pointer; color: var(--text3); font-size: 11px; }
-  .add-day-btn { width: 100%; background: none; border: none; cursor: pointer; font-size: 18px; color: var(--text3); padding: 4px; }
-  .add-day-btn:hover { color: var(--text2); }
-  .shop-sec { margin-bottom: 1.5rem; }
-  .shop-sec h3 { font-size: 13px; font-weight: 600; margin-bottom: 8px; }
-  .shop-item { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 0.5px solid var(--border); font-size: 13px; }
-  .shop-item:last-child { border-bottom: none; }
-  .shop-item.done span { text-decoration: line-through; color: var(--text3); }
-  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 100; align-items: center; justify-content: center; }
-  .modal-bg.open { display: flex; }
-  .modal { background: var(--bg); border-radius: var(--radius-lg); border: 0.5px solid var(--border2); width: 500px; max-width: 96vw; max-height: 88vh; overflow-y: auto; padding: 1.5rem; }
-  .modal-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
-  .modal-hdr h2 { font-size: 15px; font-weight: 600; }
-  .x-btn { background: none; border: none; cursor: pointer; color: var(--text2); font-size: 22px; line-height: 1; }
-  .tag { display: inline-flex; padding: 2px 8px; border-radius: 20px; font-size: 11px; background: var(--bg2); color: var(--text2); border: 0.5px solid var(--border); margin-right: 4px; }
-  .error-box { background: var(--red-light); border: 0.5px solid #F09595; border-radius: var(--radius); padding: 10px 14px; font-size: 13px; color: var(--red); margin-top: 10px; }
-  .success-box { background: var(--green-light); border: 0.5px solid #97C459; border-radius: var(--radius); padding: 10px 14px; font-size: 13px; color: var(--green); margin-top: 10px; }
-  select { padding: 8px 10px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--bg); color: var(--text); font-family: inherit; font-size: 13px; width: 100%; margin-bottom: 10px; }
-  .api-setup { padding: 2rem; }
-  .api-setup h2 { font-size: 18px; font-weight: 600; margin-bottom: 1rem; }
-  .api-setup p { font-size: 13px; color: var(--text2); line-height: 1.7; margin-bottom: 1rem; }
-  .api-setup input { width: 100%; padding: 10px 12px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--bg); color: var(--text); font-family: inherit; font-size: 13px; margin-bottom: 10px; }
-  .api-setup input:focus { outline: none; border-color: var(--border3); }
-  a { color: #185FA5; }
-  @media (max-width: 600px) {
-    .sidebar { display: none; }
-    .week-grid { grid-template-columns: repeat(4, 1fr); }
-  }
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --counter:#2e463f;        /* deep kitchen-tile green countertop */
+  --counter-dk:#243832;
+  --card:#fffdf6;           /* index card */
+  --card-shadow:0 2px 6px rgba(20,30,26,.35), 0 10px 24px rgba(20,30,26,.25);
+  --rule:#c4d4e4;           /* faint blue ruled lines */
+  --rule-red:#d9534f;       /* classic red top rule */
+  --ink:#27374b;            /* ballpoint blue-black */
+  --ink-soft:#5b6b80;
+  --pencil:#8b8578;
+  --marigold:#e8a33d;       /* star sticker */
+  --tab-1:#e8a33d; --tab-2:#d9534f; --tab-3:#5b8bb4; --tab-4:#6da06b; --tab-5:#9b8bb4;
+  --paper-yellow:#fdf6d8;   /* notepad */
+  --radius:10px;
+}
+html{background:var(--counter)}
+body{
+  font-family:'Karla',system-ui,sans-serif;color:var(--ink);
+  background:
+    radial-gradient(1200px 500px at 70% -10%, rgba(255,255,255,.06), transparent 60%),
+    var(--counter);
+  min-height:100vh;
+}
+/* ───────── header ───────── */
+.box-header{max-width:1080px;margin:0 auto;padding:28px 20px 0;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand h1{font-family:'Caveat',cursive;font-weight:700;font-size:clamp(34px,5vw,46px);color:#f4efe2;line-height:1;letter-spacing:.01em}
+.brand p{color:#a9bcb2;font-size:13px;margin-top:2px}
+.header-actions{display:flex;gap:8px}
+/* ───────── divider tabs ───────── */
+.tabs{max-width:1080px;margin:18px auto 0;padding:0 20px;display:flex;gap:6px;align-items:flex-end;flex-wrap:wrap}
+.tab{
+  border:none;cursor:pointer;font-family:'Karla',sans-serif;font-weight:700;font-size:13px;
+  padding:9px 18px 11px;border-radius:10px 10px 0 0;color:rgba(255,255,255,.92);
+  background:var(--tc,#888);opacity:.62;transform:translateY(4px);
+  transition:opacity .15s, transform .15s;letter-spacing:.02em;
+}
+.tab:hover{opacity:.85}
+.tab.active{opacity:1;transform:translateY(0);box-shadow:0 -3px 8px rgba(0,0,0,.18)}
+.tab:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.tab .count{background:rgba(255,255,255,.25);border-radius:20px;padding:1px 7px;margin-left:6px;font-size:11px}
+/* ───────── tin (main surface) ───────── */
+.tin{max-width:1080px;margin:0 auto 60px;padding:26px 20px 40px;background:var(--counter-dk);
+  border-radius:0 14px 14px 14px;min-height:60vh;box-shadow:inset 0 2px 10px rgba(0,0,0,.35)}
+.panel{display:none}.panel.active{display:block}
+/* ───────── index cards grid ───────── */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px}
+.index-card{
+  position:relative;background:var(--card);border-radius:6px;box-shadow:var(--card-shadow);
+  padding:0 0 14px;cursor:pointer;transform:rotate(var(--tilt,0deg));
+  transition:transform .18s ease, box-shadow .18s ease;
+  background-image:
+    linear-gradient(var(--rule-red) 0, var(--rule-red) 0),
+    repeating-linear-gradient(transparent, transparent 27px, var(--rule) 27px, var(--rule) 28px);
+  background-size:100% 2px, 100% 100%;
+  background-position:0 44px, 0 52px;
+  background-repeat:no-repeat, repeat;
+}
+.index-card:hover{transform:rotate(0deg) translateY(-4px);box-shadow:0 6px 14px rgba(20,30,26,.4),0 18px 38px rgba(20,30,26,.32)}
+.index-card:focus-visible{outline:3px solid var(--marigold);outline-offset:3px}
+.ic-title{font-family:'Caveat',cursive;font-weight:600;font-size:24px;line-height:1.1;padding:10px 44px 6px 16px;min-height:46px;display:flex;align-items:flex-end}
+.ic-meta{font-size:12.5px;color:var(--ink-soft);padding:8px 16px 0;line-height:28px}
+.ic-star{
+  position:absolute;top:8px;right:8px;width:30px;height:30px;border:none;background:none;cursor:pointer;
+  font-size:21px;line-height:1;color:#d8d2c2;transition:transform .12s, color .12s;
+}
+.ic-star:hover{transform:scale(1.2)}
+.ic-star.on{color:var(--marigold);text-shadow:0 1px 2px rgba(0,0,0,.15)}
+/* ───────── empty states ───────── */
+.empty{padding:60px 20px;text-align:center;color:#9fb3a9}
+.empty .big{font-family:'Caveat',cursive;font-size:30px;color:#cfe0d6;margin-bottom:6px}
+.empty p{font-size:14px;margin-bottom:18px}
+/* ───────── buttons ───────── */
+.btn{
+  font-family:'Karla',sans-serif;font-weight:700;font-size:13.5px;cursor:pointer;
+  border-radius:8px;padding:9px 16px;border:1.5px solid transparent;display:inline-flex;align-items:center;gap:7px;
+  transition:filter .12s, background .12s;
+}
+.btn:focus-visible{outline:3px solid var(--marigold);outline-offset:2px}
+.btn-gold{background:var(--marigold);color:#3a2a10;border-color:#c9882a}
+.btn-gold:hover{filter:brightness(1.06)}
+.btn-ghost{background:transparent;color:#dfe9e3;border-color:#54695f}
+.btn-ghost:hover{background:rgba(255,255,255,.07)}
+.btn-card{background:#fff;color:var(--ink);border-color:#d8d2c2}
+.btn-card:hover{background:#f6f2e6}
+.btn-danger{background:transparent;color:#e08a87;border-color:#a3534f}
+.btn-danger:hover{background:rgba(217,83,79,.12)}
+/* ───────── modal = a 5x7 card ───────── */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(15,25,20,.66);z-index:50;align-items:center;justify-content:center;padding:18px}
+.modal-bg.open{display:flex}
+.card-modal{
+  background:var(--card);width:560px;max-width:100%;max-height:90vh;overflow-y:auto;border-radius:8px;
+  box-shadow:0 12px 40px rgba(0,0,0,.5);position:relative;
+  background-image:linear-gradient(var(--rule-red) 0,var(--rule-red) 0);
+  background-size:100% 2px;background-position:0 58px;background-repeat:no-repeat;
+}
+.cm-head{padding:14px 56px 10px 22px;min-height:58px;display:flex;align-items:flex-end}
+.cm-head h2{font-family:'Caveat',cursive;font-weight:700;font-size:32px;line-height:1}
+.cm-body{padding:16px 22px 24px}
+.x{position:absolute;top:10px;right:10px;width:34px;height:34px;border:none;border-radius:50%;background:#f0ebdd;color:var(--ink-soft);font-size:19px;cursor:pointer}
+.x:hover{background:#e6dfcc}
+.seclbl{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--pencil);margin:18px 0 6px}
+.seclbl:first-child{margin-top:0}
+/* ingredients on ruled lines */
+.ing{font-size:14.5px;line-height:28px;border-bottom:1px solid var(--rule);display:flex;gap:8px}
+.ing b{font-weight:700;color:var(--rule-red);min-width:74px}
+.stepline{display:flex;gap:12px;padding:9px 0;border-bottom:1px dashed #e3ddcc;font-size:14.5px;line-height:1.55}
+.stepline:last-child{border-bottom:none}
+.stepnum{font-family:'Caveat',cursive;font-weight:700;font-size:21px;color:var(--rule-red);min-width:22px;text-align:right}
+.servings{display:flex;align-items:center;gap:12px;margin:4px 0 2px}
+.sv-btn{width:32px;height:32px;border-radius:50%;border:1.5px solid #d8d2c2;background:#fff;font-size:17px;cursor:pointer;color:var(--ink)}
+.sv-btn:hover{background:#f6f2e6}
+.sv-num{font-family:'Caveat',cursive;font-size:26px;font-weight:700;min-width:34px;text-align:center}
+.sv-note{font-size:12px;color:var(--pencil)}
+.tagrow{margin-top:14px}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;color:#6a5b34;background:#f5e9c8;border:1px solid #e3d3a0;border-radius:20px;padding:2px 10px;margin:0 4px 4px 0}
+.cm-actions{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
+/* in-card tab pills */
+.pills{display:flex;gap:6px;margin-bottom:14px}
+.pill{border:1.5px solid #d8d2c2;background:#fff;border-radius:20px;padding:6px 14px;font-size:13px;font-weight:700;cursor:pointer;color:var(--ink-soft);font-family:'Karla',sans-serif}
+.pill.active{background:var(--ink);border-color:var(--ink);color:#fff}
+/* ───────── forms ───────── */
+textarea,input[type=text],input[type=password],input[type=number]{
+  width:100%;font-family:'Karla',sans-serif;font-size:14px;color:var(--ink);
+  border:1.5px solid #d8d2c2;border-radius:8px;background:#fff;padding:10px 12px;
+}
+textarea:focus,input:focus{outline:none;border-color:var(--marigold)}
+textarea{min-height:120px;resize:vertical;line-height:1.5}
+label.f{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--pencil);margin:14px 0 5px}
+.hint{font-size:12.5px;color:var(--ink-soft);margin-top:6px;line-height:1.5}
+.note{background:#f5efdd;border:1px solid #e6dcba;border-radius:8px;padding:10px 13px;font-size:13px;line-height:1.55;color:#5c5236;margin-top:10px}
+.err{background:#fbe9e8;border:1px solid #eebab8;border-radius:8px;padding:10px 13px;font-size:13px;color:#9c3531;margin-top:10px}
+.ok{background:#e9f2e4;border:1px solid #bcd8b0;border-radius:8px;padding:10px 13px;font-size:13px;color:#3c6230;margin-top:10px}
+/* ───────── week planner: clipped cards ───────── */
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-bottom:22px}
+@media(max-width:760px){.week{grid-template-columns:repeat(2,1fr)}.week .day:last-child{grid-column:span 2}}
+.day{background:rgba(255,255,255,.05);border:1px dashed #54695f;border-radius:10px;min-height:120px;padding:8px}
+.day h4{font-family:'Caveat',cursive;font-size:20px;font-weight:600;color:#e9e2cf;text-align:center;margin-bottom:6px}
+.mini-card{
+  background:var(--card);border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.35);
+  font-size:11.5px;font-weight:700;padding:5px 6px;margin-bottom:5px;display:flex;gap:4px;align-items:flex-start;
+  border-top:3px solid var(--rule-red);
+}
+.mini-card span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini-card button{border:none;background:none;cursor:pointer;color:#b3aa94;font-size:13px;line-height:1;padding:0}
+.day-add{width:100%;border:none;background:none;color:#7f988c;font-size:19px;cursor:pointer;padding:3px;border-radius:6px}
+.day-add:hover{background:rgba(255,255,255,.07);color:#cfe0d6}
+/* ───────── shopping list: notepad ───────── */
+.notepad{
+  max-width:560px;background:var(--paper-yellow);border-radius:4px 4px 8px 8px;margin:0 auto;
+  box-shadow:0 3px 8px rgba(0,0,0,.35),0 14px 30px rgba(0,0,0,.25);overflow:hidden;
+}
+.np-binding{height:26px;background:
+  radial-gradient(circle at 10% 50%, #b9554f 0 5px, transparent 6px),
+  radial-gradient(circle at 30% 50%, #b9554f 0 5px, transparent 6px),
+  radial-gradient(circle at 50% 50%, #b9554f 0 5px, transparent 6px),
+  radial-gradient(circle at 70% 50%, #b9554f 0 5px, transparent 6px),
+  radial-gradient(circle at 90% 50%, #b9554f 0 5px, transparent 6px),
+  #cf4f49}
+.np-inner{padding:16px 24px 26px;background-image:repeating-linear-gradient(transparent,transparent 29px,#e4d8a8 29px,#e4d8a8 30px);background-position:0 8px}
+.np-inner h3{font-family:'Caveat',cursive;font-size:25px;font-weight:700;color:#6a5b34;line-height:30px}
+.np-cat{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#a08e52;line-height:30px;margin-top:8px}
+.np-item{display:flex;align-items:center;gap:10px;line-height:30px;font-size:14.5px;color:#473e26}
+.np-item input{width:16px;height:16px;accent-color:#b9554f;cursor:pointer}
+.np-item.done span{text-decoration:line-through;color:#b0a578}
+.shop-actions{display:flex;gap:8px;justify-content:center;margin:0 auto 18px;flex-wrap:wrap;max-width:560px}
+/* ───────── settings ───────── */
+.settings-card{max-width:560px;margin:0 auto;background:var(--card);border-radius:8px;box-shadow:var(--card-shadow);padding:22px}
+.settings-card h3{font-family:'Caveat',cursive;font-size:27px;font-weight:700;margin-bottom:4px}
+.settings-card p{font-size:13.5px;color:var(--ink-soft);line-height:1.55}
+.settings-card + .settings-card{margin-top:18px}
+/* misc */
+.toolbar{display:flex;justify-content:flex-end;margin-bottom:18px;gap:8px;flex-wrap:wrap}
+a{color:#5b8bb4}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(max-width:600px){
+  .ic-title{font-size:21px}
+  .cm-head h2{font-size:26px}
+  .tabs{gap:4px}.tab{padding:8px 12px 10px;font-size:12px}
+}
 </style>
 </head>
 <body>
 
-<div id="setup-screen" class="api-setup" style="display:none;max-width:540px;margin:4rem auto;">
-  <div style="font-size:32px;margin-bottom:1rem;">🍽️</div>
-  <h2>Welcome to My Recipe Manager</h2>
-  <p>This app uses Claude AI to extract recipes from text and photos. To get started, you need a free Anthropic API key.</p>
-  <p>Get one at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a> — it's free to sign up and you get $5 of credits.</p>
-  <input type="password" id="api-key-input" placeholder="sk-ant-...">
-  <p style="font-size:12px;color:var(--text3);">Your key is stored only in this browser (localStorage) and never sent anywhere except Anthropic's API.</p>
-  <button class="btn btn-primary" onclick="saveKey()" style="width:100%;justify-content:center;">Save & Open App</button>
-  <div id="key-error"></div>
-</div>
-
-<div class="app" id="main-app" style="display:none;">
-  <div class="sidebar">
-    <div class="sidebar-header">🍽️ My Recipes</div>
-    <div class="nav">
-      <div class="nav-item active" onclick="show('recipes')" id="nav-recipes">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-        All recipes
-      </div>
-      <div class="nav-item" onclick="show('favorites')" id="nav-favorites">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
-        Favorites
-      </div>
-      <div class="nav-sec">Planning</div>
-      <div class="nav-item" onclick="show('planner')" id="nav-planner">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-        Week planner
-      </div>
-      <div class="nav-item" onclick="show('shopping')" id="nav-shopping">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-        Shopping list
-      </div>
-      <div class="nav-sec" style="margin-top:auto;"></div>
-      <div class="nav-item" onclick="show('settings')" id="nav-settings">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        Settings
-      </div>
-    </div>
+<header class="box-header">
+  <div class="brand">
+    <h1>The Recipe Box</h1>
+    <p>Family recipes, the week ahead, and one tidy shopping list.</p>
   </div>
-
-  <div class="main">
-    <div class="topbar">
-      <h1 id="ptitle">All recipes</h1>
-      <button class="btn btn-primary" onclick="openAdd()">+ Add recipe</button>
-    </div>
-    <div class="content">
-
-      <div class="panel active" id="panel-recipes">
-        <div class="grid" id="grid-all"></div>
-        <div class="empty" id="empty-all" style="display:none">
-          <div class="icon">🍽️</div>
-          <p>No recipes yet — add your first one!</p>
-          <button class="btn" onclick="openAdd()">+ Add recipe</button>
-        </div>
-      </div>
-
-      <div class="panel" id="panel-favorites">
-        <div class="grid" id="grid-fav"></div>
-        <div class="empty" id="empty-fav" style="display:none">
-          <div class="icon">⭐</div>
-          <p>Star a recipe to save it as a favorite.</p>
-        </div>
-      </div>
-
-      <div class="panel" id="panel-planner">
-        <div class="week-grid" id="week-grid"></div>
-        <button class="btn" onclick="doShoppingList()">🛒 Generate shopping list from this week</button>
-      </div>
-
-      <div class="panel" id="panel-shopping">
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1.25rem;">
-          <button class="btn" onclick="doShoppingList()">↺ Refresh from planner</button>
-          <button class="btn" onclick="copyList()">⎘ Copy list</button>
-          <button class="btn" onclick="clearDone()">✕ Clear checked</button>
-          <button class="btn" onclick="printList()">⎙ Print</button>
-        </div>
-        <div id="shop-body"></div>
-      </div>
-
-      <div class="panel" id="panel-settings">
-        <div class="info-box">
-          <h3>⚙️ Settings</h3>
-          <p>Update your Anthropic API key below. Your key is stored only in this browser.</p>
-        </div>
-        <div style="margin-bottom:1rem;">
-          <label style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">API Key</label>
-          <input type="password" id="settings-key" placeholder="sk-ant-..." style="width:100%;padding:10px 12px;border:0.5px solid var(--border2);border-radius:var(--radius);background:var(--bg);color:var(--text);font-family:inherit;font-size:13px;">
-          <button class="btn btn-primary" style="margin-top:10px;" onclick="updateKey()">Save key</button>
-          <div id="settings-msg"></div>
-        </div>
-        <div class="info-box" style="margin-top:1rem;">
-          <h3>📦 Data</h3>
-          <p>Export all your recipes as a JSON backup, or import a previous backup.</p>
-          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
-            <button class="btn" onclick="exportData()">⬇ Export recipes</button>
-            <button class="btn" onclick="document.getElementById('import-file').click()">⬆ Import recipes</button>
-            <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
-          </div>
-        </div>
-      </div>
-
-    </div>
+  <div class="header-actions">
+    <button class="btn btn-gold" onclick="openAdd()">+ New card</button>
   </div>
-</div>
+</header>
 
-<!-- Add recipe modal -->
-<div class="modal-bg" id="add-modal">
-  <div class="modal">
-    <div class="modal-hdr"><h2>Add a recipe</h2><button class="x-btn" onclick="closeM('add-modal')">×</button></div>
-    <div class="info-box" style="margin-bottom:1rem;">
-      <h3>📋 Paste text</h3>
-      <p>Paste a recipe from any website, type out ingredients, or just name a dish and Claude will build the recipe for you.</p>
-      <p>For a <strong>photo or PDF</strong>: use the file upload button below.</p>
+<nav class="tabs" aria-label="Sections">
+  <button class="tab active" style="--tc:var(--tab-1)" id="tab-recipes" onclick="show('recipes')">Recipes <span class="count" id="count-recipes">0</span></button>
+  <button class="tab" style="--tc:var(--tab-2)" id="tab-favorites" onclick="show('favorites')">Favorites <span class="count" id="count-favorites">0</span></button>
+  <button class="tab" style="--tc:var(--tab-3)" id="tab-week" onclick="show('week')">This week</button>
+  <button class="tab" style="--tc:var(--tab-4)" id="tab-shopping" onclick="show('shopping')">Shopping</button>
+  <button class="tab" style="--tc:var(--tab-5)" id="tab-settings" onclick="show('settings')">Settings</button>
+</nav>
+
+<main class="tin">
+
+  <section class="panel active" id="panel-recipes">
+    <div class="grid" id="grid-all"></div>
+    <div class="empty" id="empty-all" hidden>
+      <div class="big">The tin is empty</div>
+      <p>Add your first recipe card — paste text from anywhere, or type it in.</p>
+      <button class="btn btn-gold" onclick="openAdd()">+ New card</button>
     </div>
-    <textarea id="add-text" placeholder="Paste recipe text here — or just type a dish name like 'chicken tikka masala'..."></textarea>
-    <div style="margin-top:10px;">
-      <label style="font-size:13px;color:var(--text2);display:block;margin-bottom:6px;">Or upload a photo / PDF:</label>
-      <input type="file" id="add-file" accept="image/jpeg,image/png,image/webp,application/pdf" style="font-size:13px;">
+  </section>
+
+  <section class="panel" id="panel-favorites">
+    <div class="grid" id="grid-fav"></div>
+    <div class="empty" id="empty-fav" hidden>
+      <div class="big">No favorites yet</div>
+      <p>Tap the star on any card to keep it up front.</p>
     </div>
-    <div id="add-msg"></div>
-    <div style="display:flex;justify-content:flex-end;margin-top:14px;gap:8px;">
-      <button class="btn" onclick="closeM('add-modal')">Cancel</button>
-      <button class="btn btn-primary" onclick="extractRecipe()">✨ Extract with Claude</button>
+  </section>
+
+  <section class="panel" id="panel-week">
+    <div class="week" id="week-grid"></div>
+    <div style="text-align:center"><button class="btn btn-gold" onclick="buildShoppingList()">Write my shopping list →</button></div>
+  </section>
+
+  <section class="panel" id="panel-shopping">
+    <div class="shop-actions">
+      <button class="btn btn-ghost" onclick="buildShoppingList()">↺ Rebuild from week</button>
+      <button class="btn btn-ghost" onclick="copyList()" id="copy-btn">Copy</button>
+      <button class="btn btn-ghost" onclick="clearDone()">Clear checked</button>
+    </div>
+    <div id="shop-out"></div>
+  </section>
+
+  <section class="panel" id="panel-settings">
+    <div class="settings-card">
+      <h3>Claude AI (optional)</h3>
+      <p>The Recipe Box works fine on its own — pasted recipes are read automatically. Add an Anthropic API key to unlock smarter extraction and <b>photo</b> reading. Get a key at <a href="https://console.anthropic.com" target="_blank" rel="noopener">console.anthropic.com</a>.</p>
+      <label class="f" for="key-in">API key</label>
+      <input type="password" id="key-in" placeholder="sk-ant-...">
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="btn btn-card" onclick="saveKey()">Save key</button>
+        <button class="btn btn-danger" onclick="removeKey()">Remove key</button>
+      </div>
+      <p class="hint">Stored only in this browser. Sent only to Anthropic's API.</p>
+      <div id="key-msg"></div>
+    </div>
+    <div class="settings-card">
+      <h3>Backup</h3>
+      <p>Recipes live in this browser. Export a backup file once in a while, or move your box to another device.</p>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+        <button class="btn btn-card" onclick="exportData()">⬇ Export backup</button>
+        <button class="btn btn-card" onclick="document.getElementById('import-in').click()">⬆ Import backup</button>
+        <input type="file" id="import-in" accept=".json" hidden onchange="importData(event)">
+      </div>
+      <div id="backup-msg"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ── Add / Edit card ── -->
+<div class="modal-bg" id="m-add">
+  <div class="card-modal">
+    <button class="x" onclick="closeM('m-add')" aria-label="Close">×</button>
+    <div class="cm-head"><h2 id="add-title">New card</h2></div>
+    <div class="cm-body">
+      <div id="add-paste-section">
+        <label class="f" for="paste-in">Paste a recipe</label>
+        <textarea id="paste-in" placeholder="Paste from any website or note — title, ingredients, steps. It gets sorted onto the card automatically."></textarea>
+        <div id="photo-row" style="margin-top:10px" hidden>
+          <label class="f" for="photo-in">…or read a photo / PDF (Claude AI)</label>
+          <input type="file" id="photo-in" accept="image/jpeg,image/png,image/webp,application/pdf">
+        </div>
+        <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+          <button class="btn btn-gold" onclick="parseToForm()">Read it →</button>
+          <button class="btn btn-card" onclick="blankForm()">Skip — write it myself</button>
+        </div>
+        <div id="parse-msg"></div>
+      </div>
+      <form id="add-form" hidden onsubmit="return false">
+        <label class="f" for="f-name">Title</label>
+        <input type="text" id="f-name" placeholder="Trinity's Chocolate Chip Cookies">
+        <label class="f" for="f-serv">Servings</label>
+        <input type="number" id="f-serv" min="1" value="4" style="width:110px">
+        <label class="f" for="f-ings">Ingredients — one per line</label>
+        <textarea id="f-ings" placeholder="2 1/4 cups flour&#10;1 tsp baking soda"></textarea>
+        <label class="f" for="f-steps">Steps — one per line</label>
+        <textarea id="f-steps" placeholder="Preheat oven to 350°F.&#10;Cream the butter and sugars."></textarea>
+        <label class="f" for="f-tags">Tags — comma separated</label>
+        <input type="text" id="f-tags" placeholder="cookies, dessert">
+        <div class="cm-actions">
+          <button class="btn btn-gold" onclick="saveCard()">Save card</button>
+          <button class="btn btn-card" onclick="backToPaste()">← Back</button>
+          <button class="btn btn-danger" id="del-btn" hidden onclick="deleteCard()">Delete card</button>
+        </div>
+        <div id="form-msg"></div>
+      </form>
     </div>
   </div>
 </div>
 
-<!-- Recipe detail modal -->
-<div class="modal-bg" id="recipe-modal">
-  <div class="modal">
-    <div class="modal-hdr">
-      <h2 id="det-title"></h2>
-      <div style="display:flex;gap:6px;align-items:center;">
-        <button class="btn" style="padding:5px 10px;font-size:12px;" onclick="askAddWeek()">+ Add to week</button>
-        <button class="x-btn" onclick="closeM('recipe-modal')">×</button>
-      </div>
-    </div>
-    <div id="det-body"></div>
+<!-- ── Recipe detail card ── -->
+<div class="modal-bg" id="m-view">
+  <div class="card-modal">
+    <button class="x" onclick="closeM('m-view')" aria-label="Close">×</button>
+    <div class="cm-head"><h2 id="v-title"></h2></div>
+    <div class="cm-body" id="v-body"></div>
   </div>
 </div>
 
-<!-- Day pick modal -->
-<div class="modal-bg" id="day-modal">
-  <div class="modal" style="width:300px;">
-    <div class="modal-hdr"><h2 id="day-title">Add to day</h2><button class="x-btn" onclick="closeM('day-modal')">×</button></div>
-    <div id="day-body" style="display:flex;flex-direction:column;gap:6px;"></div>
+<!-- ── Day picker ── -->
+<div class="modal-bg" id="m-day">
+  <div class="card-modal" style="width:320px">
+    <button class="x" onclick="closeM('m-day')" aria-label="Close">×</button>
+    <div class="cm-head"><h2 id="day-title">Which day?</h2></div>
+    <div class="cm-body" id="day-body" style="display:flex;flex-direction:column;gap:7px"></div>
   </div>
 </div>
 
 <script>
-// ── Storage ──────────────────────────────────────────────
-let recipes = [], week = {Mon:[],Tue:[],Wed:[],Thu:[],Fri:[],Sat:[],Sun:[]}, shop = {};
-let curId = null, curTab = 'ingredients';
+'use strict';
+/* ════════ state ════════ */
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+let recipes=[], week={}, shop={}, editingId=null, viewServ={};
 
+const SEED=[{
+  id:'seed_trinity', starred:true,
+  name:"Trinity's Chocolate Chip Cookies", servings:24, tags:['cookies','dessert','baking'],
+  ingredients:['2 1/4 cups flour','1 tsp baking soda','1/2 cup unsalted butter, room temp','1/2 cup sugar','1 cup light brown sugar','1 tsp salt','2 tsp vanilla extract','2 eggs','2 cups chocolate chips'],
+  steps:['Preheat oven to 350°F.','Whisk flour and baking soda together; set aside.','Beat butter and both sugars until creamy.','Mix in salt, vanilla, and eggs.','Gradually blend in the flour mixture.','Stir in chocolate chips.','Drop rounded spoonfuls onto ungreased baking sheets.','Bake 14–17 minutes until golden.','Cool a few minutes on the sheet before moving.']
+}];
 
-// ── Seed data ─────────────────────────────────────────────
-const SEED_RECIPES = [
-  {
-    id: 'r_seed_001',
-    starred: false,
-    name: "Trinity's Chocolate Chip Cookies",
-    servings: 24,
-    emoji: '🍪',
-    ingredients: [
-      '2 1/4 cups flour',
-      '1 tsp baking soda',
-      '1/2 cup unsalted butter, room temp',
-      '1/2 cup sugar',
-      '1 cup light brown sugar',
-      '1 tsp salt',
-      '2 tsp vanilla extract',
-      '2 eggs',
-      '2 cups chocolate chips'
-    ],
-    steps: [
-      'Preheat oven to 350°F.',
-      'Whisk together flour and baking soda in a bowl and set aside.',
-      'Beat butter, sugar, and brown sugar together until creamy.',
-      'Add salt, vanilla, and eggs to the butter mixture and mix well.',
-      'Gradually blend in the flour mixture.',
-      'Stir in chocolate chips.',
-      'Drop rounded spoonfuls onto ungreased baking sheets.',
-      'Bake at 350°F for 14–17 minutes until golden brown.',
-      'Cool on baking sheet for a few minutes before transferring.'
-    ],
-    tags: ['cookies', 'dessert', 'chocolate', 'baking']
-  }
-];
+function load(){
+  try{recipes=JSON.parse(localStorage.getItem('box_recipes'))}catch(e){recipes=null}
+  if(!Array.isArray(recipes)) recipes=JSON.parse(JSON.stringify(SEED));
+  try{week=JSON.parse(localStorage.getItem('box_week'))||{}}catch(e){week={}}
+  DAYS.forEach(d=>{if(!Array.isArray(week[d]))week[d]=[]});
+  try{shop=JSON.parse(localStorage.getItem('box_shop'))||{}}catch(e){shop={}}
+}
+function persist(){
+  localStorage.setItem('box_recipes',JSON.stringify(recipes));
+  localStorage.setItem('box_week',JSON.stringify(week));
+  localStorage.setItem('box_shop',JSON.stringify(shop));
+}
+const getKey=()=>localStorage.getItem('box_key')||'';
 
-function loadData() {
-  try { recipes = JSON.parse(localStorage.getItem('rm_recipes') || 'null'); } catch(e){ recipes=null; }
-  if (!recipes) {
-    // First time opening — load seed recipes
-    recipes = JSON.parse(JSON.stringify(SEED_RECIPES));
-  }
-  try { week = JSON.parse(localStorage.getItem('rm_week') || '{"Mon":[],"Tue":[],"Wed":[],"Thu":[],"Fri":[],"Sat":[],"Sun":[]}'); } catch(e){}
-  try { shop = JSON.parse(localStorage.getItem('rm_shop') || '{}'); } catch(e){}
+/* ════════ fractions ════════ */
+function parseQty(s){ // "2 1/4" | "1/2" | "2.5" -> number
+  s=s.trim(); let m=s.match(/^(\d+)\s+(\d+)\/(\d+)$/); if(m)return +m[1]+ +m[2]/+m[3];
+  m=s.match(/^(\d+)\/(\d+)$/); if(m)return +m[1]/+m[2];
+  m=s.match(/^\d*\.?\d+$/); if(m)return +s; return null;
+}
+function fmtQty(n){
+  const whole=Math.floor(n), frac=n-whole;
+  const F=[[0,''],[1/8,'⅛'],[1/4,'¼'],[1/3,'⅓'],[3/8,'⅜'],[1/2,'½'],[5/8,'⅝'],[2/3,'⅔'],[3/4,'¾'],[7/8,'⅞'],[1,'']];
+  let best=0,bd=1;
+  F.forEach(([v],i)=>{const d=Math.abs(frac-v);if(d<bd){bd=d;best=i}});
+  if(bd>0.04) return (Math.round(n*100)/100).toString();
+  if(best===F.length-1) return String(whole+1);
+  const sym=F[best][1];
+  if(!sym) return String(whole);
+  return whole?whole+' '+sym:sym;
+}
+function splitIng(line){ // -> {qty, rest} or {rest}
+  const m=line.match(/^(\d+\s+\d+\/\d+|\d+\/\d+|\d*\.?\d+)\s+(.*)$/);
+  if(m){const q=parseQty(m[1]); if(q!=null) return {qty:q,rest:m[2]}}
+  return {rest:line};
 }
 
-function saveData() {
-  localStorage.setItem('rm_recipes', JSON.stringify(recipes));
-  localStorage.setItem('rm_week', JSON.stringify(week));
-  localStorage.setItem('rm_shop', JSON.stringify(shop));
+/* ════════ local recipe parser ════════ */
+const UNIT_RE=/\b(cups?|c\.|tsp|teaspoons?|tbsp|tablespoons?|oz|ounces?|lbs?|pounds?|g|grams?|kg|ml|l|liters?|pinch|dash|cloves?|sticks?|cans?|packages?|pkg)\b/i;
+function localParse(text){
+  const lines=text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  let name='', servings=4, ings=[], steps=[], mode='auto';
+  const servRe=/(serves|servings?|makes|yield[s]?)[:\s]+(\d+)/i;
+  lines.forEach((l,i)=>{
+    const lower=l.toLowerCase().replace(/[:\s]+$/,'');
+    if(/^ingredients$/.test(lower)){mode='ing';return}
+    if(/^(steps|directions|instructions|method)$/.test(lower)){mode='steps';return}
+    const sm=l.match(servRe); if(sm){servings=+sm[2]; if(l.length<30) return}
+    if(!name && i<3 && !UNIT_RE.test(l) && !/^\d/.test(l) && l.length<70){name=l.replace(/[:\s]+$/,'');return}
+    const stripped=l.replace(/^[-•*]\s*/,'').replace(/^\d+[.)]\s*/,'');
+    const looksIng=/^[\d¼½¾⅓⅔⅛]/.test(stripped)||UNIT_RE.test(stripped)&&stripped.length<60;
+    if(mode==='ing'||(mode==='auto'&&looksIng)) ings.push(stripped);
+    else if(mode==='steps'||stripped.length>25) steps.push(stripped);
+    else if(stripped.length<60&&!name) name=stripped;
+    else ings.push(stripped);
+  });
+  if(!name) name='Untitled recipe';
+  return {name,servings,ingredients:ings,steps,tags:[]};
 }
 
-// ── API Key ───────────────────────────────────────────────
-function getKey() { return localStorage.getItem('rm_apikey') || ''; }
-function saveKey() {
-  const k = document.getElementById('api-key-input').value.trim();
-  if (!k.startsWith('sk-ant-')) { document.getElementById('key-error').innerHTML = '<div class="error-box">Key should start with sk-ant-</div>'; return; }
-  localStorage.setItem('rm_apikey', k);
-  init();
-}
-function updateKey() {
-  const k = document.getElementById('settings-key').value.trim();
-  if (!k.startsWith('sk-ant-')) { document.getElementById('settings-msg').innerHTML = '<div class="error-box">Key should start with sk-ant-</div>'; return; }
-  localStorage.setItem('rm_apikey', k);
-  document.getElementById('settings-msg').innerHTML = '<div class="success-box">Key saved!</div>';
-  setTimeout(()=>{ document.getElementById('settings-msg').innerHTML=''; }, 2000);
-}
-
-// ── Init ─────────────────────────────────────────────────
-function init() {
-  if (!getKey()) {
-    document.getElementById('setup-screen').style.display = 'block';
-    document.getElementById('main-app').style.display = 'none';
-  } else {
-    document.getElementById('setup-screen').style.display = 'none';
-    document.getElementById('main-app').style.display = 'flex';
-    loadData();
-    renderAll();
-  }
+/* ════════ Claude AI (optional) ════════ */
+async function aiParse(text,file){
+  const sys='Extract the recipe. Return ONLY valid JSON: {"name":"","servings":4,"ingredients":[],"steps":[],"tags":[]}. No markdown.';
+  let content;
+  if(file){
+    const b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=e=>res(e.target.result.split(',')[1]);r.onerror=rej;r.readAsDataURL(file)});
+    content=file.type==='application/pdf'
+      ?[{type:'document',source:{type:'base64',media_type:'application/pdf',data:b64}},{type:'text',text:'Extract this recipe.'}]
+      :[{type:'image',source:{type:'base64',media_type:file.type,data:b64}},{type:'text',text:'Extract this recipe.'}];
+    if(text)content.push({type:'text',text:'Notes: '+text});
+  } else content='Extract this recipe:\n\n'+text;
+  const res=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','x-api-key':getKey(),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:'claude-sonnet-4-5',max_tokens:1200,system:sys,messages:[{role:'user',content}]})
+  });
+  const data=await res.json();
+  if(data.error)throw new Error(data.error.message||'API error');
+  return JSON.parse(data.content[0].text.replace(/```json|```/g,'').trim());
 }
 
-// ── Render ────────────────────────────────────────────────
-function renderAll() { renderGrid(); renderFav(); renderWeek(); renderShop(); }
+/* ════════ render ════════ */
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function tilt(id){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))%1000;return ((h/1000)*2.4-1.2).toFixed(2)}
 
-function cardH(r) {
-  const img = r.image ? `<img src="${r.image}" alt="">` : (r.emoji || '🍽️');
-  const thumb = r.image ? `<div class="thumb"><img src="${r.image}" alt=""></div>` : `<div class="thumb" style="font-size:28px;">${r.emoji||'🍽️'}</div>`;
-  return `<div class="card${r.starred?' starred':''}" onclick="openR('${r.id}')">
-    ${thumb}
-    <button class="star-btn${r.starred?' on':''}" onclick="event.stopPropagation();star('${r.id}')" aria-label="${r.starred?'Unstar':'Star'}">★</button>
-    <div class="card-name">${r.name}</div>
-    <div class="card-meta">${r.servings} servings · ${(r.ingredients||[]).length} ingredients</div>
+function cardHTML(r){
+  return `<div class="index-card" style="--tilt:${tilt(r.id)}deg" tabindex="0" role="button"
+    onclick="openView('${r.id}')" onkeydown="if(event.key==='Enter')openView('${r.id}')">
+    <button class="ic-star ${r.starred?'on':''}" aria-label="${r.starred?'Unstar':'Star'}" onclick="event.stopPropagation();toggleStar('${r.id}')">★</button>
+    <div class="ic-title">${esc(r.name)}</div>
+    <div class="ic-meta">Serves ${r.servings} · ${r.ingredients.length} ingredients${r.steps.length?` · ${r.steps.length} steps`:''}</div>
   </div>`;
 }
-function renderGrid() {
-  const g=document.getElementById('grid-all'), e=document.getElementById('empty-all');
-  g.innerHTML = recipes.map(cardH).join('');
-  e.style.display = recipes.length ? 'none' : 'block';
+function renderAll(){
+  const all=document.getElementById('grid-all'), fav=document.getElementById('grid-fav');
+  all.innerHTML=recipes.map(cardHTML).join('');
+  document.getElementById('empty-all').hidden=recipes.length>0;
+  const favs=recipes.filter(r=>r.starred);
+  fav.innerHTML=favs.map(cardHTML).join('');
+  document.getElementById('empty-fav').hidden=favs.length>0;
+  document.getElementById('count-recipes').textContent=recipes.length;
+  document.getElementById('count-favorites').textContent=favs.length;
+  renderWeek(); renderShop();
 }
-function renderFav() {
-  const fav = recipes.filter(r=>r.starred);
-  document.getElementById('grid-fav').innerHTML = fav.map(cardH).join('');
-  document.getElementById('empty-fav').style.display = fav.length ? 'none' : 'block';
-}
-function renderWeek() {
-  const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
-  document.getElementById('week-grid').innerHTML = days.map(d => {
-    const chips = (week[d]||[]).map(id => {
-      const r = recipes.find(x=>x.id===id);
-      return r ? `<div class="day-chip"><span style="flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;">${r.emoji||''} ${r.name}</span><button onclick="rmDay('${d}','${id}')" aria-label="Remove">×</button></div>` : '';
-    }).join('');
-    return `<div class="day-col"><div class="day-hdr">${d}</div><div class="day-slot">${chips}<button class="add-day-btn" onclick="openDay('${d}')" aria-label="Add to ${d}">+</button></div></div>`;
-  }).join('');
-}
-function renderShop() {
-  const el = document.getElementById('shop-body');
-  const cats = Object.keys(shop);
-  if (!cats.length) { el.innerHTML='<div class="empty"><div class="icon">🛒</div><p>Plan your week, then generate a shopping list.</p></div>'; return; }
-  const catIcons = {Produce:'🥦',Dairy:'🧀',Meat:'🥩',Pantry:'🥫',Bakery:'🍞',Beverages:'🧃',Frozen:'🧊',Other:'🧺'};
-  el.innerHTML = cats.map(cat => {
-    const rows = shop[cat].map((it,i)=>`<div class="shop-item${it.done?' done':''}"><input type="checkbox" ${it.done?'checked':''} onchange="chkItem('${cat}',${i},this.checked)"><span>${it.text}</span></div>`).join('');
-    return `<div class="shop-sec"><h3>${catIcons[cat]||'🧺'} ${cat}</h3>${rows}</div>`;
-  }).join('');
-}
+function toggleStar(id){const r=recipes.find(x=>x.id===id);if(r){r.starred=!r.starred;persist();renderAll()}}
 
-// ── Recipe actions ────────────────────────────────────────
-function star(id) { const r=recipes.find(x=>x.id===id); if(r){r.starred=!r.starred;saveData();renderAll();} }
-
-function openR(id) {
-  curId=id; curTab='ingredients';
-  const r = recipes.find(x=>x.id===id); if(!r)return;
-  document.getElementById('det-title').textContent = r.name;
-  renderDet(r);
-  document.getElementById('recipe-modal').classList.add('open');
+/* ── view card ── */
+let curView=null, curPill='ing';
+function openView(id){
+  curView=id;curPill='ing';
+  const r=recipes.find(x=>x.id===id);if(!r)return;
+  viewServ[id]=viewServ[id]||r.servings;
+  document.getElementById('v-title').textContent=r.name;
+  renderView();
+  document.getElementById('m-view').classList.add('open');
 }
-function renderDet(r) {
-  const sv = r._sv||r.servings, scale = sv/r.servings;
-  const ings = (r.ingredients||[]).map(ing => {
-    const m = ing.match(/^([\d.\/\s]+)(.*)/);
-    if (m) { try { const n=Math.round(Function('"use strict";return('+m[1].trim()+')')() *scale*100)/100; return `<div class="ing-item"><span class="dot">●</span>${n} ${m[2].trim()}</div>`; } catch(e){} }
-    return `<div class="ing-item"><span class="dot">●</span>${ing}</div>`;
-  }).join('');
-  const steps = (r.steps||[]).map((s,i)=>`<div class="step"><div class="step-num">${i+1}</div><div>${s}</div></div>`).join('');
-  const tagsHTML = (r.tags||[]).map(t=>`<span class="tag">${t}</span>`).join('');
-  const tabContent = {
-    ingredients: `${tagsHTML?`<div style="margin-bottom:12px;">${tagsHTML}</div>`:''}
-      <div class="sec-label">Servings</div>
-      <div class="svc">
-        <button class="svc-btn" onclick="chSv('${r.id}',-1)">−</button>
-        <span style="font-size:15px;font-weight:600;min-width:28px;text-align:center;">${sv}</span>
-        <button class="svc-btn" onclick="chSv('${r.id}',1)">+</button>
-        <span style="font-size:12px;color:var(--text3);">base: ${r.servings}</span>
-      </div>
-      <div class="sec-label">Ingredients</div>
-      ${ings||'<p style="font-size:13px;color:var(--text2);">None found</p>'}`,
-    steps: steps||'<p style="font-size:13px;color:var(--text2);">No steps saved</p>',
-    similar: `<p style="font-size:13px;color:var(--text2);margin-bottom:12px;">Claude will suggest similar recipes based on this one.</p>
-      <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="getSimilar('${r.id}')">✨ Find similar recipes</button>
-      <div id="sim-out" style="margin-top:12px;"></div>`
-  };
-  document.getElementById('det-body').innerHTML = `
-    <div class="tabs">
-      ${['ingredients','steps','similar'].map(t=>`<button class="tab${curTab===t?' active':''}" onclick="swTab('${t}','${r.id}')">${t.charAt(0).toUpperCase()+t.slice(1)}</button>`).join('')}
-    </div>${tabContent[curTab]}`;
+function renderView(){
+  const r=recipes.find(x=>x.id===curView);if(!r)return;
+  const sv=viewServ[r.id], scale=sv/r.servings;
+  let body='';
+  body+=`<div class="pills">
+    <button class="pill ${curPill==='ing'?'active':''}" onclick="setPill('ing')">Ingredients</button>
+    <button class="pill ${curPill==='steps'?'active':''}" onclick="setPill('steps')">Steps</button>
+  </div>`;
+  if(curPill==='ing'){
+    body+=`<div class="servings">
+      <button class="sv-btn" onclick="bumpServ(-1)" aria-label="Fewer servings">−</button>
+      <span class="sv-num">${sv}</span>
+      <button class="sv-btn" onclick="bumpServ(1)" aria-label="More servings">+</button>
+      <span class="sv-note">servings (card says ${r.servings})</span>
+    </div>`;
+    body+=r.ingredients.map(line=>{
+      const {qty,rest}=splitIng(line);
+      return qty!=null
+        ?`<div class="ing"><b>${fmtQty(qty*scale)}</b><span>${esc(rest)}</span></div>`
+        :`<div class="ing"><span>${esc(line)}</span></div>`;
+    }).join('')||'<p class="hint">No ingredients on this card.</p>';
+  } else {
+    body+=r.steps.map((s,i)=>`<div class="stepline"><span class="stepnum">${i+1}.</span><span>${esc(s)}</span></div>`).join('')
+      ||'<p class="hint">No steps on this card.</p>';
+  }
+  if(r.tags&&r.tags.length) body+=`<div class="tagrow">${r.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`;
+  body+=`<div class="cm-actions">
+    <button class="btn btn-gold" onclick="pickDay('${r.id}')">+ Add to week</button>
+    <button class="btn btn-card" onclick="openEdit('${r.id}')">Edit card</button>
+  </div>`;
+  document.getElementById('v-body').innerHTML=body;
 }
-function swTab(t,id){curTab=t;const r=recipes.find(x=>x.id===id);if(r)renderDet(r);}
-function chSv(id,d){const r=recipes.find(x=>x.id===id);if(r){r._sv=Math.max(1,(r._sv||r.servings)+d);renderDet(r);}}
+function setPill(p){curPill=p;renderView()}
+function bumpServ(d){viewServ[curView]=Math.max(1,viewServ[curView]+d);renderView()}
 
-// ── Add recipe ────────────────────────────────────────────
+/* ── add / edit ── */
 function openAdd(){
-  document.getElementById('add-text').value='';
-  document.getElementById('add-file').value='';
-  document.getElementById('add-msg').innerHTML='';
-  document.getElementById('add-modal').classList.add('open');
+  editingId=null;
+  document.getElementById('add-title').textContent='New card';
+  document.getElementById('paste-in').value='';
+  document.getElementById('photo-in').value='';
+  document.getElementById('parse-msg').innerHTML='';
+  document.getElementById('form-msg').innerHTML='';
+  document.getElementById('photo-row').hidden=!getKey();
+  document.getElementById('add-paste-section').hidden=false;
+  document.getElementById('add-form').hidden=true;
+  document.getElementById('del-btn').hidden=true;
+  document.getElementById('m-add').classList.add('open');
 }
-
-async function extractRecipe() {
-  const txt = document.getElementById('add-text').value.trim();
-  const fileInput = document.getElementById('add-file');
-  const file = fileInput.files[0];
-  const msgEl = document.getElementById('add-msg');
-
-  if (!txt && !file) { msgEl.innerHTML='<div class="error-box">Please paste some text or upload a file.</div>'; return; }
-
-  msgEl.innerHTML = '<div style="font-size:13px;color:var(--text2);margin-top:10px;">⏳ Claude is reading your recipe...</div>';
-
-  const sys = `You are a recipe extractor. Return ONLY a valid JSON object — no markdown, no extra text, no explanation.
-Schema: {"name":"string","servings":number,"ingredients":["quantity unit ingredient",...],"steps":["step text",...],"tags":["tag",...],"emoji":"single emoji representing this dish"}
-Always return valid JSON. If servings unknown, use 4. If steps unknown, use [].`;
-
-  let userContent;
-  if (file) {
-    const b64 = await new Promise((res,rej) => {
-      const reader = new FileReader();
-      reader.onload = e => res(e.target.result.split(',')[1]);
-      reader.onerror = rej;
-      reader.readAsDataURL(file);
-    });
-    if (file.type === 'application/pdf') {
-      userContent = [{type:'document',source:{type:'base64',media_type:'application/pdf',data:b64}},{type:'text',text:'Extract this recipe.'}];
-    } else {
-      userContent = [{type:'image',source:{type:'base64',media_type:file.type,data:b64}},{type:'text',text:'Extract this recipe.'}];
-    }
-    if (txt) userContent.push({type:'text',text:'Additional context: '+txt});
+function blankForm(){fillForm({name:'',servings:4,ingredients:[],steps:[],tags:[]});}
+function backToPaste(){
+  if(editingId){closeM('m-add');return}
+  document.getElementById('add-paste-section').hidden=false;
+  document.getElementById('add-form').hidden=true;
+}
+function fillForm(d){
+  document.getElementById('f-name').value=d.name||'';
+  document.getElementById('f-serv').value=d.servings||4;
+  document.getElementById('f-ings').value=(d.ingredients||[]).join('\n');
+  document.getElementById('f-steps').value=(d.steps||[]).join('\n');
+  document.getElementById('f-tags').value=(d.tags||[]).join(', ');
+  document.getElementById('add-paste-section').hidden=true;
+  document.getElementById('add-form').hidden=false;
+}
+async function parseToForm(){
+  const text=document.getElementById('paste-in').value.trim();
+  const file=document.getElementById('photo-in').files[0];
+  const msg=document.getElementById('parse-msg');
+  if(!text&&!file){msg.innerHTML='<div class="err">Paste some recipe text first (or attach a photo if Claude AI is set up).</div>';return}
+  msg.innerHTML='<div class="note">Reading the card…</div>';
+  try{
+    let parsed;
+    if(getKey()&&(file||text)){ try{parsed=await aiParse(text,file)}catch(e){ if(file)throw e; parsed=localParse(text); msg.innerHTML='<div class="note">Claude was unavailable — sorted it locally instead.</div>'} }
+    else if(file){throw new Error('Photo reading needs a Claude API key — add one under Settings, or paste the text instead.')}
+    else parsed=localParse(text);
+    fillForm(parsed); if(!msg.innerHTML.includes('locally'))msg.innerHTML='';
+  }catch(e){msg.innerHTML=`<div class="err">${esc(e.message)}</div>`}
+}
+function openEdit(id){
+  const r=recipes.find(x=>x.id===id);if(!r)return;
+  closeM('m-view');
+  editingId=id;
+  document.getElementById('add-title').textContent='Edit card';
+  document.getElementById('parse-msg').innerHTML='';
+  document.getElementById('form-msg').innerHTML='';
+  fillForm(r);
+  document.getElementById('del-btn').hidden=false;
+  document.getElementById('m-add').classList.add('open');
+}
+function saveCard(){
+  const name=document.getElementById('f-name').value.trim();
+  const msg=document.getElementById('form-msg');
+  if(!name){msg.innerHTML='<div class="err">Give the card a title.</div>';return}
+  const data={
+    name, servings:Math.max(1,parseInt(document.getElementById('f-serv').value)||4),
+    ingredients:document.getElementById('f-ings').value.split('\n').map(s=>s.trim()).filter(Boolean),
+    steps:document.getElementById('f-steps').value.split('\n').map(s=>s.trim()).filter(Boolean),
+    tags:document.getElementById('f-tags').value.split(',').map(s=>s.trim()).filter(Boolean)
+  };
+  if(editingId){
+    const r=recipes.find(x=>x.id===editingId); Object.assign(r,data); delete viewServ[editingId];
   } else {
-    userContent = 'Extract this recipe:\n\n' + txt;
+    recipes.push({id:'r'+Date.now(),starred:false,...data});
   }
+  persist();renderAll();closeM('m-add');
+}
+function deleteCard(){
+  if(!editingId)return;
+  if(!confirm('Tear up this card? This can\'t be undone.'))return;
+  recipes=recipes.filter(x=>x.id!==editingId);
+  DAYS.forEach(d=>week[d]=week[d].filter(x=>x!==editingId));
+  persist();renderAll();closeM('m-add');
+}
 
-  try {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': getKey(),
-        'anthropic-version': '2023-06-01',
-        'anthropic-dangerous-allow-browser': 'true'
-      },
-      body: JSON.stringify({ model: 'claude-opus-4-6', max_tokens: 1200, system: sys, messages: [{role:'user',content:userContent}] })
+/* ── week ── */
+function renderWeek(){
+  document.getElementById('week-grid').innerHTML=DAYS.map(d=>{
+    const chips=week[d].map(id=>{
+      const r=recipes.find(x=>x.id===id);
+      return r?`<div class="mini-card"><span>${esc(r.name)}</span><button onclick="rmFromDay('${d}','${id}')" aria-label="Remove">×</button></div>`:'';
+    }).join('');
+    return `<div class="day"><h4>${d}</h4>${chips}<button class="day-add" onclick="pickRecipe('${d}')" aria-label="Add to ${d}">+</button></div>`;
+  }).join('');
+}
+function pickDay(rid){
+  closeM('m-view');
+  document.getElementById('day-title').textContent='Which day?';
+  document.getElementById('day-body').innerHTML=DAYS.map(d=>
+    `<button class="btn btn-card" style="justify-content:flex-start" onclick="addToDay('${d}','${rid}')">${d}</button>`).join('');
+  document.getElementById('m-day').classList.add('open');
+}
+function pickRecipe(day){
+  document.getElementById('day-title').textContent='Add to '+day;
+  document.getElementById('day-body').innerHTML=recipes.map(r=>
+    `<button class="btn btn-card" style="justify-content:flex-start" onclick="addToDay('${day}','${r.id}')">${esc(r.name)}</button>`).join('')
+    ||'<p class="hint">No cards in the tin yet.</p>';
+  document.getElementById('m-day').classList.add('open');
+}
+function addToDay(d,rid){if(!week[d].includes(rid))week[d].push(rid);persist();renderWeek();closeM('m-day')}
+function rmFromDay(d,id){week[d]=week[d].filter(x=>x!==id);persist();renderWeek()}
+
+/* ── shopping list (local, no AI needed) ── */
+const CATS=[
+  ['Produce',/\b(onion|garlic|tomato|lettuce|carrot|bell pepper|jalapeno|apple|banana|lemon|lime|potato|celery|spinach|broccoli|cilantro|parsley|basil|ginger|mushroom|avocado|cucumber|zucchini|berr|orange|scallion|green onion|cabbage|kale|corn|peas|squash|herb)\b/i],
+  ['Dairy & Eggs',/\b(milk|butter|cheese|cream|yogurt|sour cream|egg|half.and.half|buttermilk)\b/i],
+  ['Meat & Seafood',/\b(chicken|beef|pork|turkey|bacon|sausage|ham|fish|salmon|shrimp|ground|steak|lamb|tuna)\b/i],
+  ['Bakery',/\b(bread|buns?|rolls?|tortilla|bagel|pita|baguette)\b/i],
+  ['Frozen',/\bfrozen\b/i],
+  ['Pantry',/.*/]
+];
+function categorize(name){for(const[c,re]of CATS)if(re.test(name))return c;return'Pantry'}
+function buildShoppingList(){
+  const ids=[...new Set(DAYS.flatMap(d=>week[d]))];
+  const planned=ids.map(id=>recipes.find(r=>r.id===id)).filter(Boolean);
+  if(!planned.length){show('week');return}
+  // merge: same name+unit -> sum qty
+  const merged=new Map();
+  planned.forEach(r=>r.ingredients.forEach(line=>{
+    const {qty,rest}=splitIng(line);
+    const key=(rest||line).toLowerCase().replace(/[,.].*$/,'').trim();
+    if(merged.has(key)){
+      const m=merged.get(key);
+      if(qty!=null&&m.qty!=null)m.qty+=qty; else m.qty=null;
+    } else merged.set(key,{qty:qty??null,rest:rest||line});
+  }));
+  shop={};
+  merged.forEach(({qty,rest})=>{
+    const cat=categorize(rest);
+    (shop[cat]=shop[cat]||[]).push({text:qty!=null?fmtQty(qty)+' '+rest:rest,done:false});
+  });
+  // stable category order
+  const ordered={};CATS.forEach(([c])=>{if(shop[c])ordered[c]=shop[c]});shop=ordered;
+  persist();renderShop();show('shopping');
+}
+function renderShop(){
+  const out=document.getElementById('shop-out');
+  const cats=Object.keys(shop);
+  if(!cats.length){out.innerHTML='<div class="empty"><div class="big">Nothing on the list</div><p>Plan a few meals under “This week”, then come back.</p></div>';return}
+  let inner=`<h3>Shopping list</h3>`;
+  cats.forEach(cat=>{
+    inner+=`<div class="np-cat">${esc(cat)}</div>`;
+    shop[cat].forEach((it,i)=>{
+      inner+=`<div class="np-item ${it.done?'done':''}"><input type="checkbox" ${it.done?'checked':''} onchange="tick('${esc(cat)}',${i},this.checked)" id="np-${cat}-${i}"><span>${esc(it.text)}</span></div>`;
     });
-    const data = await res.json();
-    if (data.error) throw new Error(data.error.message || JSON.stringify(data.error));
-    const raw = data.content[0].text.replace(/```json|```/g,'').trim();
-    const parsed = JSON.parse(raw);
-    const recipe = { id:'r'+Date.now(), starred:false, ...parsed };
-    if (file && file.type.startsWith('image/')) {
-      recipe.image = await new Promise((res) => {
-        const reader = new FileReader(); reader.onload=e=>res(e.target.result); reader.readAsDataURL(file);
-      });
-    }
-    recipes.push(recipe);
-    saveData(); renderAll(); closeM('add-modal'); openR(recipe.id);
-  } catch(e) {
-    msgEl.innerHTML = `<div class="error-box"><strong>Error:</strong> ${e.message}</div>`;
-  }
+  });
+  out.innerHTML=`<div class="notepad"><div class="np-binding"></div><div class="np-inner">${inner}</div></div>`;
+}
+function tick(cat,i,v){if(shop[cat]&&shop[cat][i]){shop[cat][i].done=v;persist();renderShop()}}
+function clearDone(){Object.keys(shop).forEach(c=>{shop[c]=shop[c].filter(x=>!x.done);if(!shop[c].length)delete shop[c]});persist();renderShop()}
+function copyList(){
+  const lines=[];
+  Object.entries(shop).forEach(([c,items])=>{lines.push(c.toUpperCase());items.forEach(i=>lines.push((i.done?'[x] ':'[ ] ')+i.text));lines.push('')});
+  navigator.clipboard.writeText(lines.join('\n')).then(()=>{
+    const b=document.getElementById('copy-btn');b.textContent='Copied!';setTimeout(()=>b.textContent='Copy',1400);
+  }).catch(()=>{});
 }
 
-// ── Similar recipes ───────────────────────────────────────
-async function getSimilar(id) {
-  const r = recipes.find(x=>x.id===id);
-  const out = document.getElementById('sim-out');
-  out.innerHTML = '<p style="font-size:13px;color:var(--text2);">⏳ Finding similar recipes...</p>';
-  const others = recipes.filter(x=>x.id!==id).map(x=>x.name+': '+(x.ingredients||[]).slice(0,5).join(', ')).join('\n') || 'none yet';
-  try {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method:'POST',
-      headers:{'Content-Type':'application/json','x-api-key':getKey(),'anthropic-version':'2023-06-01','anthropic-dangerous-allow-browser':'true'},
-      body: JSON.stringify({model:'claude-opus-4-6',max_tokens:600,messages:[{role:'user',content:`Recipe: "${r.name}" (ingredients: ${(r.ingredients||[]).slice(0,8).join(', ')})\nMy other recipes:\n${others}\n\nSuggest up to 4 similar recipes — from my collection or new ideas. Return ONLY JSON array: [{"name":"...","reason":"...","isNew":true/false}]. No markdown.`}]})
-    });
-    const data = await res.json();
-    if (data.error) throw new Error(data.error.message);
-    const items = JSON.parse(data.content[0].text.replace(/```json|```/g,'').trim());
-    out.innerHTML = items.map(x=>`<div style="border:0.5px solid var(--border);border-radius:var(--radius);padding:10px 12px;margin-bottom:8px;"><div style="font-size:13px;font-weight:600;">${x.name} ${x.isNew?'<span class="tag">new idea</span>':''}</div><div style="font-size:12px;color:var(--text2);margin-top:2px;">${x.reason}</div></div>`).join('');
-  } catch(e) { out.innerHTML=`<div class="error-box">${e.message}</div>`; }
+/* ── settings ── */
+function saveKey(){
+  const k=document.getElementById('key-in').value.trim();
+  const msg=document.getElementById('key-msg');
+  if(!k.startsWith('sk-ant-')){msg.innerHTML='<div class="err">Anthropic keys start with sk-ant-.</div>';return}
+  localStorage.setItem('box_key',k);
+  msg.innerHTML='<div class="ok">Key saved. Photo reading is now available on new cards.</div>';
 }
-
-// ── Shopping list ─────────────────────────────────────────
-async function doShoppingList() {
-  const ids = [...new Set(Object.values(week).flat())];
-  const planned = ids.map(id=>recipes.find(r=>r.id===id)).filter(Boolean);
-  if (!planned.length) { show('planner'); return; }
-  show('shopping');
-  document.getElementById('shop-body').innerHTML = '<p style="font-size:13px;color:var(--text2);">⏳ Generating your shopping list...</p>';
-  const list = planned.map(r=>`${r.name}:\n${(r.ingredients||[]).join(', ')}`).join('\n\n');
-  try {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method:'POST',
-      headers:{'Content-Type':'application/json','x-api-key':getKey(),'anthropic-version':'2023-06-01','anthropic-dangerous-allow-browser':'true'},
-      body: JSON.stringify({model:'claude-opus-4-6',max_tokens:900,messages:[{role:'user',content:`Organize these recipe ingredients into a categorized shopping list. Combine duplicates intelligently.\n\n${list}\n\nReturn ONLY JSON: {"Produce":["2 lbs carrots",...],"Dairy":[...],"Meat":[...],"Pantry":[...],"Other":[...]}. Only include categories with items. No markdown.`}]})
-    });
-    const data = await res.json();
-    if (data.error) throw new Error(data.error.message);
-    const parsed = JSON.parse(data.content[0].text.replace(/```json|```/g,'').trim());
-    shop = {};
-    for (const [cat, items] of Object.entries(parsed)) shop[cat] = items.map(t=>({text:t,done:false}));
-    saveData(); renderShop();
-  } catch(e) { document.getElementById('shop-body').innerHTML=`<div class="error-box">${e.message}</div>`; }
-}
-
-function chkItem(cat,i,val){if(shop[cat]?.[i]){shop[cat][i].done=val;saveData();renderShop();}}
-function clearDone(){for(const c of Object.keys(shop)){shop[c]=shop[c].filter(x=>!x.done);if(!shop[c].length)delete shop[c];}saveData();renderShop();}
-function copyList(){const lines=[];for(const[c,items]of Object.entries(shop)){lines.push(c+':');items.forEach(i=>lines.push('  '+(i.done?'[x]':'[ ]')+' '+i.text));lines.push('');}navigator.clipboard.writeText(lines.join('\n'));}
-function printList(){window.print();}
-
-// ── Week planner ──────────────────────────────────────────
-function askAddWeek(){closeM('recipe-modal');openDay(null,curId);}
-function openDay(day,rid){
-  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
-  const body=document.getElementById('day-body');
-  if(day){
-    document.getElementById('day-title').textContent=`Add to ${day}`;
-    body.innerHTML=recipes.map(r=>`<button class="btn" style="width:100%;justify-content:flex-start;" onclick="addToDay('${day}','${r.id}')">${r.emoji||'🍽️'} ${r.name}</button>`).join('')||'<p style="font-size:13px;color:var(--text2);">No recipes yet.</p>';
-  } else {
-    document.getElementById('day-title').textContent='Which day?';
-    body.innerHTML=days.map(d=>`<button class="btn" style="width:100%;justify-content:flex-start;" onclick="addToDay('${d}','${rid}')">${d}</button>`).join('');
-  }
-  document.getElementById('day-modal').classList.add('open');
-}
-function addToDay(day,rid){if(!week[day])week[day]=[];if(!week[day].includes(rid))week[day].push(rid);saveData();renderWeek();closeM('day-modal');}
-function rmDay(day,id){week[day]=(week[day]||[]).filter(x=>x!==id);saveData();renderWeek();}
-
-// ── Import / Export ───────────────────────────────────────
+function removeKey(){localStorage.removeItem('box_key');document.getElementById('key-in').value='';document.getElementById('key-msg').innerHTML='<div class="ok">Key removed. The box still works without it.</div>'}
 function exportData(){
   const blob=new Blob([JSON.stringify({recipes,week,shop},null,2)],{type:'application/json'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-recipes.json';a.click();
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='recipe-box-backup.json';a.click();
 }
 function importData(e){
-  const file=e.target.files[0];if(!file)return;
-  const reader=new FileReader();
-  reader.onload=ev=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{
     try{
       const d=JSON.parse(ev.target.result);
-      if(d.recipes)recipes=d.recipes;
-      if(d.week)week=d.week;
+      if(Array.isArray(d.recipes))recipes=d.recipes;
+      if(d.week)week=d.week; DAYS.forEach(x=>{if(!Array.isArray(week[x]))week[x]=[]});
       if(d.shop)shop=d.shop;
-      saveData();renderAll();
-      document.getElementById('settings-msg').innerHTML='<div class="success-box">Imported successfully!</div>';
-    }catch(err){document.getElementById('settings-msg').innerHTML='<div class="error-box">Invalid file</div>';}
-  };reader.readAsText(file);
+      persist();renderAll();
+      document.getElementById('backup-msg').innerHTML='<div class="ok">Backup restored.</div>';
+    }catch(err){document.getElementById('backup-msg').innerHTML='<div class="err">That file couldn\'t be read as a backup.</div>'}
+  };
+  r.readAsText(f);
 }
 
-// ── Nav ───────────────────────────────────────────────────
+/* ── nav ── */
 function show(name){
   document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
-  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
   document.getElementById('panel-'+name).classList.add('active');
-  document.getElementById('nav-'+name).classList.add('active');
-  const t={recipes:'All recipes',favorites:'Favorites',planner:'Week planner',shopping:'Shopping list',settings:'Settings'};
-  document.getElementById('ptitle').textContent=t[name]||name;
-  if(name==='settings') document.getElementById('settings-key').value=getKey();
+  document.getElementById('tab-'+name).classList.add('active');
+  if(name==='settings')document.getElementById('key-in').value=getKey();
 }
-function closeM(id){document.getElementById(id).classList.remove('open');}
+function closeM(id){document.getElementById(id).classList.remove('open')}
+document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
 
-init();
+load();renderAll();
 </script>
 </body>
 </html>
